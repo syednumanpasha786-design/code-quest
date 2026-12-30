@@ -1495,5 +1495,80 @@ function downloadReport(){
 renderHistory();
 
 </script>
+
+<!-- ADMIN-SKIP : skip directly to next round (admin password) -->
+<style>
+#adminSkipBtn{position:fixed;right:18px;bottom:18px;z-index:9998;display:none;align-items:center;gap:8px;
+ padding:12px 20px;border:2px solid rgba(255,255,255,.35);border-radius:999px;cursor:pointer;
+ background:#111;color:#fff;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.02em;
+ box-shadow:0 12px 32px rgba(0,0,0,.35);transition:transform .18s ease,background .18s ease}
+#adminSkipBtn:hover{background:#1d7a4f;transform:translateY(-2px)}
+#adminSkipOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+ background:rgba(0,0,0,.55);backdrop-filter:blur(3px);padding:20px}
+#adminSkipOverlay.open{display:flex}
+#adminSkipBox{background:#fff;color:#111;border-radius:20px;padding:30px 30px 26px;width:min(380px,100%);
+ text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.4);font-family:inherit}
+#adminSkipBox h3{margin:0 0 6px;font-size:26px}
+#adminSkipBox p{margin:0 0 18px;font-size:16px;opacity:.75}
+#adminSkipPass{width:100%;box-sizing:border-box;padding:13px 16px;font-size:20px;text-align:center;
+ letter-spacing:.35em;border:2px solid #ccc;border-radius:12px;outline:none;font-family:inherit}
+#adminSkipPass:focus{border-color:#1d7a4f}
+#adminSkipErr{display:none;color:#c0392b;font-weight:700;margin:12px 0 0;font-size:15px}
+#adminSkipBox.shake{animation:adminShake .35s ease}
+@keyframes adminShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.admin-skip-actions{display:flex;gap:10px;margin-top:20px}
+.admin-skip-actions button{flex:1;padding:13px;border-radius:999px;border:0;cursor:pointer;
+ font-family:inherit;font-size:16px;font-weight:700}
+#adminSkipGo{background:#1d7a4f;color:#fff}
+#adminSkipCancel{background:#eee;color:#111}
+</style>
+<button id="adminSkipBtn" type="button" title="Admin: skip directly to the next round">⏭ Skip directly (by admin)</button>
+<div id="adminSkipOverlay" role="dialog" aria-modal="true" aria-label="Admin skip">
+ <div id="adminSkipBox">
+  <h3>Admin Skip</h3>
+  <p>Enter the admin password to go directly to<br><strong>Final Round · Master View AI</strong></p>
+  <input id="adminSkipPass" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin password">
+  <p id="adminSkipErr">Incorrect password. Try again.</p>
+  <div class="admin-skip-actions">
+   <button id="adminSkipCancel" type="button">Cancel</button>
+   <button id="adminSkipGo" type="button">Skip to Next Round →</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var NEXT_URL="https://masterview-ai.vercel.app/", ADMIN_PASSWORD="7827";
+ var btn=document.getElementById("adminSkipBtn"),
+     overlay=document.getElementById("adminSkipOverlay"),
+     box=document.getElementById("adminSkipBox"),
+     pass=document.getElementById("adminSkipPass"),
+     err=document.getElementById("adminSkipErr");
+ function syncVisibility(){
+   var show=["view-home","view-analyse","view-test"].some(function(id){
+     var v=document.getElementById(id);
+     return v&&v.classList.contains("active");
+   });
+   btn.style.display=show?"inline-flex":"none";
+ }
+ document.querySelectorAll(".view").forEach(function(v){
+   new MutationObserver(syncVisibility).observe(v,{attributes:true,attributeFilter:["class"]});
+ });
+ syncVisibility();
+ function openBox(){ overlay.classList.add("open"); err.style.display="none"; pass.value="";
+   setTimeout(function(){pass.focus();},60); }
+ function closeBox(){ overlay.classList.remove("open"); }
+ function submit(){
+   if(pass.value.trim()===ADMIN_PASSWORD){ window.location.href=NEXT_URL; }
+   else{ err.style.display="block"; box.classList.remove("shake"); void box.offsetWidth;
+         box.classList.add("shake"); pass.select(); }
+ }
+ btn.addEventListener("click",openBox);
+ document.getElementById("adminSkipCancel").addEventListener("click",closeBox);
+ document.getElementById("adminSkipGo").addEventListener("click",submit);
+ pass.addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); });
+ overlay.addEventListener("click",function(e){ if(e.target===overlay) closeBox(); });
+ document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeBox(); });
+})();
+</script>
 </body>
 </html>
